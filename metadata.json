@@ -1,0 +1,8 @@
+{
+  "name": "CampusBridge — Institutional MoU & Internship Portal",
+  "description": "Role-based institutional platform for managing industry MoUs, student internships, approval workflows, renewal alerts, and analytics across Engineering, Pharmacy, and Architecture schools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
