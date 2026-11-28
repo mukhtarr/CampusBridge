@@ -165,6 +165,22 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  fetchAttachmentBlob: async (
+    storedName: string
+  ): Promise<{ blob: Blob; mimeType: string }> => {
+    const headers = new Headers();
+    if (memoryToken) {
+      headers.set('Authorization', `Bearer ${memoryToken}`);
+    }
+    const res = await fetch(`/api/files/${encodeURIComponent(storedName)}`, { headers });
+    if (!res.ok) {
+      throw new Error('Unable to open document.');
+    }
+    const blob = await res.blob();
+    const mimeType = res.headers.get('content-type') || blob.type || '';
+    return { blob, mimeType };
+  },
+
   downloadAttachment: async (storedName: string, originalName: string): Promise<void> => {
     const headers = new Headers();
     if (memoryToken) {

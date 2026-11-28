@@ -7,10 +7,12 @@ import {
   ALL_DEPARTMENTS,
   SCHOOL_DEPARTMENTS,
   type CampusSchool,
+  type DocumentAttachment,
   type InternshipRecord,
   type MouRecord,
   type UserProfile,
 } from '../types/campus';
+import { DocumentPreviewModal } from './DocumentPreviewModal';
 
 interface InternshipManagerProps {
   user: UserProfile;
@@ -48,6 +50,7 @@ export const InternshipManager: React.FC<InternshipManagerProps> = ({
 
   const [deleteTarget, setDeleteTarget] = useState<InternshipRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [previewAttachment, setPreviewAttachment] = useState<DocumentAttachment | null>(null);
 
   const canManage = user.role === 'COORDINATOR' || user.role === 'DIRECTOR';
 
@@ -338,12 +341,9 @@ export const InternshipManager: React.FC<InternshipManagerProps> = ({
                       {rec.attachment ? (
                         <button
                           type="button"
-                          onClick={() =>
-                            api
-                              .downloadAttachment(rec.attachment!.storedName, rec.attachment!.originalName)
-                              .catch((err) => onNotify(err.message, 'error'))
-                          }
+                          onClick={() => setPreviewAttachment(rec.attachment!)}
                           className="inline-flex items-center gap-1 text-blue-700 hover:underline cursor-pointer max-w-[160px]"
+                          title={`Open ${rec.attachment.originalName}`}
                         >
                           <FileText className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">{rec.attachment.originalName}</span>
@@ -586,6 +586,12 @@ export const InternshipManager: React.FC<InternshipManagerProps> = ({
           </div>
         </div>
       )}
+
+      <DocumentPreviewModal
+        attachment={previewAttachment}
+        onClose={() => setPreviewAttachment(null)}
+        onError={(msg) => onNotify(msg, 'error')}
+      />
     </div>
   );
 };

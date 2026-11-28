@@ -17,10 +17,12 @@ import {
   ACADEMIC_YEARS,
   CAMPUS_SCHOOLS,
   type ApplicationStatus,
+  type DocumentAttachment,
   type MouRecord,
   type StudentApplication,
   type UserProfile,
 } from '../types/campus';
+import { DocumentPreviewModal } from './DocumentPreviewModal';
 
 interface StudentPortalProps {
   user: UserProfile;
@@ -77,6 +79,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
   const [reviewStatus, setReviewStatus] = useState<ApplicationStatus>('Under Review');
   const [reviewRemarks, setReviewRemarks] = useState('');
   const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [previewAttachment, setPreviewAttachment] = useState<DocumentAttachment | null>(null);
 
   const activeEligibleMous = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -464,14 +467,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                           <div className="mt-1">
                             <button
                               type="button"
-                              onClick={() =>
-                                api
-                                  .downloadAttachment(
-                                    app.resumeAttachment!.storedName,
-                                    app.resumeAttachment!.originalName
-                                  )
-                                  .catch((err) => onNotify(err.message, 'error'))
-                              }
+                              onClick={() => setPreviewAttachment(app.resumeAttachment!)}
                               className="inline-flex items-center gap-1 text-xs text-blue-700 hover:underline cursor-pointer"
                             >
                               <FileText className="w-3.5 h-3.5" />
@@ -560,14 +556,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                         {app.resumeAttachment ? (
                           <button
                             type="button"
-                            onClick={() =>
-                              api
-                                .downloadAttachment(
-                                  app.resumeAttachment!.storedName,
-                                  app.resumeAttachment!.originalName
-                                )
-                                .catch((err) => onNotify(err.message, 'error'))
-                            }
+                            onClick={() => setPreviewAttachment(app.resumeAttachment!)}
                             className="inline-flex items-center gap-1 text-blue-700 hover:underline cursor-pointer"
                           >
                             <FileText className="w-3.5 h-3.5" />
@@ -788,6 +777,12 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           </div>
         </div>
       )}
+
+      <DocumentPreviewModal
+        attachment={previewAttachment}
+        onClose={() => setPreviewAttachment(null)}
+        onError={(msg) => onNotify(msg, 'error')}
+      />
     </div>
   );
 };

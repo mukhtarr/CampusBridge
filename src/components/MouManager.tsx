@@ -21,10 +21,12 @@ import {
   CAMPUS_SCHOOLS,
   SCHOOL_DEPARTMENTS,
   type CampusSchool,
+  type DocumentAttachment,
   type MouRecord,
   type MouStatus,
   type UserProfile,
 } from '../types/campus';
+import { DocumentPreviewModal } from './DocumentPreviewModal';
 
 interface MouManagerProps {
   user: UserProfile;
@@ -78,6 +80,7 @@ export const MouManager: React.FC<MouManagerProps> = ({ user, mous, onRefresh, o
   // Delete confirmation modal
   const [deleteTarget, setDeleteTarget] = useState<MouRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [previewAttachment, setPreviewAttachment] = useState<DocumentAttachment | null>(null);
 
   const canManage = user.role === 'COORDINATOR' || user.role === 'DIRECTOR';
 
@@ -511,13 +514,9 @@ export const MouManager: React.FC<MouManagerProps> = ({ user, mous, onRefresh, o
                       {m.attachment ? (
                         <button
                           type="button"
-                          onClick={() =>
-                            api
-                              .downloadAttachment(m.attachment!.storedName, m.attachment!.originalName)
-                              .catch((err) => onNotify(err.message, 'error'))
-                          }
+                          onClick={() => setPreviewAttachment(m.attachment!)}
                           className="inline-flex items-center gap-1 text-blue-700 hover:underline cursor-pointer max-w-[140px]"
-                          title={m.attachment.originalName}
+                          title={`Open ${m.attachment.originalName}`}
                         >
                           <FileText className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">{m.attachment.originalName}</span>
@@ -950,6 +949,12 @@ export const MouManager: React.FC<MouManagerProps> = ({ user, mous, onRefresh, o
           </div>
         </div>
       )}
+
+      <DocumentPreviewModal
+        attachment={previewAttachment}
+        onClose={() => setPreviewAttachment(null)}
+        onError={(msg) => onNotify(msg, 'error')}
+      />
     </div>
   );
 };
